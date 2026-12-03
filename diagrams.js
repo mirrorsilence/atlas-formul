@@ -273,11 +273,18 @@ function vectorDiagram(id,value) {
 
 function setDiagram(id, mode) {
   if(id==='numbers') {
-    let shapes='';
-    for (const [x,y,w,h,text,kind] of [[105,23,270,188,'ℝ','outline'],[130,54,220,148,'ℚ','blue'],[154,87,172,108,'ℤ','outline'],[179,120,122,68,'ℕ','gold tint']]) {
-      shapes+=rect(x,y,w,h,kind)+label([x+16,y+22],text,kind.includes('gold')?'gold':'blue');
-    }
-    return shapes+label([240,159],'1, 2, 3, …')+label([258,110],'−2')+label([270,76],'½')+label([286,46],'√2');
+    const sets=[
+      [108,'ℝ','blue',[-67,63],'√2',[-95,4]],
+      [83,'ℚ','violet',[-50,45],'½',[-70,4]],
+      [58,'ℤ','gold',[-32,27],'−2',[-44,4]],
+      [31,'ℕ','gold tint',[-14,9],'2',[-8,5]],
+    ];
+    const O=[240,120];
+    return sets.map(([radius,,stroke])=>circle(O,radius,stroke+' set-outline')).join('')
+      +sets.map(([,symbol,stroke,[dx,dy],example,[ex,ey]])=>
+        label([O[0]-dx,O[1]-dy],symbol,stroke.split(' ')[0])
+        +label([O[0]+ex,O[1]+ey],example,stroke.split(' ')[0])
+      ).join('');
   }
   const A=[194,119], B=[286,119], r=71;
   let shapes='<defs><clipPath id="vennA">'+circle(A,r)+'</clipPath><mask id="outsideB"><rect width="480" height="240" style="fill:white;stroke:none"/><circle cx="286" cy="119" r="71" style="fill:black;stroke:none"/></mask></defs>';
@@ -285,7 +292,7 @@ function setDiagram(id, mode) {
   if(mode==='intersection') shapes+='<g clip-path="url(#vennA)">'+circle(B,r,'gold wash')+'</g>';
   if(mode==='difference') shapes+='<g mask="url(#outsideB)">'+circle(A,r,'gold wash')+'</g>';
   if(mode==='outside') shapes+='<defs><mask id="outsideA"><rect width="480" height="240" style="fill:white;stroke:none"/><circle cx="194" cy="119" r="71" style="fill:black;stroke:none"/></mask></defs><g mask="url(#outsideA)">'+rect(90,24,300,192,'gold wash')+'</g>';
-  return shapes+rect(90,24,300,192,'guide')+circle(A,r,'gold')+circle(B,r,'blue')
+  return shapes+rect(90,24,300,192,'guide')+circle(A,r,'gold set-outline')+circle(B,r,'blue set-outline')
     +label([154,123],'A','gold')+label([325,123],'B','blue')+label([374,43],'U');
 }
 
@@ -318,6 +325,41 @@ function convergingSumDiagram(n) {
     +label([240,210],'Sₙ ≈ '+fmt(partial)+'     →     S∞ = 2','gold');
 }
 
+function recursionDiagram(n) {
+  const sequence=[1,1];
+  while(sequence.length<n) sequence.push(sequence.at(-1)+sequence.at(-2));
+  const cards=sequence.map((value,i)=>{
+    const x=28+54*i;
+    const color=i===n-1?'gold':i>=n-3?'blue':'outline';
+    return rect(x,87,46,49,color+' tint')+label([x+23,75],'F'+String(i+1).replace(/[0-9]/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]))
+      +label([x+23,118],value,color);
+  }).join('');
+  return cards+label([240,178],sequence.at(-3)+' + '+sequence.at(-2)+' = '+sequence.at(-1),'gold')
+    +label([240,211],'Синие числа складываются, чтобы получить золотое.','blue');
+}
+
+function interestDiagram(n) {
+  const x=i=>58+i*46;
+  const y=amount=>179-amount/2500*151;
+  const models=[
+    {name:'Простой рост',color:'blue',value:i=>1000*(1+.1*i)},
+    {name:'Сложный рост',color:'gold',value:i=>1000*1.1**i},
+    {name:'Снижение',color:'violet',value:i=>1000*.9**i},
+  ];
+  let shapes='';
+  for(let value=0;value<=2500;value+=500) {
+    shapes+=line([54,y(value)],[440,y(value)],'grid')+label([49,y(value)+4],value,'','end');
+  }
+  for(let i=0;i<=8;i++) shapes+=label([x(i),196],i);
+  shapes+=line([54,179],[440,179],'guide')+line([54,26],[54,179],'guide')+label([447,195],'n');
+  return shapes+models.map(({name,color,value},model)=>{
+    const points=Array.from({length:n+1},(_,i)=>[x(i),y(value(i))]);
+    const legendX=88+model*153;
+    return poly(points,color+(model===0?' dashed':''),false)+dot(points.at(-1),color,3.4)
+      +label([legendX,216],name,color)+label([legendX,234],fmt(value(n)),color);
+  }).join('');
+}
+
 function sequenceDiagram(id, n) {
   if(id==='induction') {
     let shapes='';
@@ -326,20 +368,14 @@ function sequenceDiagram(id, n) {
       shapes+=rect(start+i*step,203-j*step,step-3,step-3,i===n-1?'gold tint':'blue tint');
     return shapes+label([240,230],'Клеток: '+n+' × '+(n+1)+' / 2 = '+(n*(n+1)/2),'gold');
   }
-  const values = Array.from({length:n},(_,i)=>{
-    if(id==='arithmetic') return 2+3*i;
-    if(id==='geometric') return 2**i;
-    if(id==='interest') return Math.round(1000*1.1**i);
-    const f=[1,1,2,3,5,8,13,21,34];
-    return f[i];
-  });
+  const values=Array.from({length:n},(_,i)=>id==='arithmetic'?2+3*i:2**i);
   const max=values.at(-1), dx=365/values.length;
   let shapes=line([48,200],[443,200],'guide');
   values.forEach((v,i)=>{
     const height=134*(v/max), x=55+i*dx;
     shapes+=rect(x,200-height,dx-15,height,i===n-1?'gold tint':'blue tint')
       +label([x+(dx-15)/2,190-height],String(v),i===n-1?'gold':'blue')
-      +label([x+(dx-15)/2,220],String(i+(id==='interest'?0:1)));
+      +label([x+(dx-15)/2,220],String(i+1));
   });
   return shapes;
 }
@@ -374,11 +410,15 @@ function probabilityDiagram(id,mode) {
       +label([321,179],mode==='red'?'2/4 — синий':'3/4 — красный','blue','start');
   }
   if(id==='combinatorics') {
-    const pairs=mode==='ordered'?['АБ','БА','АВ','ВА','БВ','ВБ']:['АБ','АВ','БВ'];
-    return pairs.map((pair,i)=>{
-      const x=240+(i-(pairs.length-1)/2)*62;
-      return rect(x-25,92,50,45,'gold tint')+label([x,121],pair);
-    }).join('')+label([240,185],'Исходов: '+pairs.length,'gold');
+    const choices={
+      permutations:['АБВ','АВБ','БАВ','БВА','ВАБ','ВБА'],
+      ordered:['АБ','БА','АВ','ВА','БВ','ВБ'],
+      unordered:['АБ','АВ','БВ'],
+    }[mode];
+    return choices.map((item,i)=>{
+      const x=240+(i-(choices.length-1)/2)*62;
+      return rect(x-26,92,52,45,'gold tint')+label([x,121],item);
+    }).join('')+label([240,185],'Вариантов: '+choices.length,'gold');
   }
   let shapes='';
   for(let i=0;i<3;i++) {
@@ -422,14 +462,14 @@ const visuals = {
   geometric: chart('Постоянный множитель','Высота каждого следующего столбца в два раза больше предыдущей.',v=>sequenceDiagram('geometric',v),range('Число членов',2,8,6)),
   'progression-sums': chart('Суммы первых членов двух прогрессий','Обе начинаются с числа 2. Меняйте количество членов и сравнивайте их суммы.',progressionSumsDiagram,range('Число членов',1,6,4)),
   'infinite-geometric': chart('Как частичная сумма приближается к двум','Каждый новый отрезок занимает половину оставшегося места. Правая граница всё ближе к двум.',convergingSumDiagram,range('Число членов',1,7,3)),
-  recursion: chart('Числа Фибоначчи','Начиная с третьего столбца, его число равно сумме чисел двух предыдущих.',v=>sequenceDiagram('recursion',v),range('Число членов',2,8,7)),
-  interest: chart('Рост с капитализацией','Начальное значение — 1000. На каждом шаге к текущей сумме прибавляется 10 %.',v=>sequenceDiagram('interest',v),range('Число значений, включая начальное',2,8,6)),
+  recursion: chart('Пошаговое построение ряда Фибоначчи','Два первых числа заданы. Выберите номер следующего члена и проследите, какие два числа складываются.',recursionDiagram,range('Номер члена',3,8,5)),
+  interest: chart('Три сценария изменения на 10%','Все линии стартуют с 1000. Синий пунктир показывает постоянную прибавку, золотая линия — начисление на текущую сумму, фиолетовая — снижение от текущей суммы.',interestDiagram,range('Число периодов',1,8,2)),
   induction: chart('Лестница суммы','При переходе к следующему n дорисовывается новый столбец. Он содержит ровно n клеток.',v=>sequenceDiagram('induction',v),range('Число столбцов',1,6,4)),
-  numbers: chart('Вложенные числовые множества','Число внутри меньшей области входит и во все области, которые её содержат.',()=>setDiagram('numbers')),
+  numbers: chart('Вложенные круги числовых множеств','Число внутри меньшего круга принадлежит и всем окружающим его кругам. Число √2 лежит в ℝ за пределами ℚ.',()=>setDiagram('numbers')),
   venn: chart('Диаграмма Венна','Золотым выделяется результат выбранной операции.',v=>setDiagram('venn',v),choice('Операция',[['union','Объединение A ∪ B'],['intersection','Пересечение A ∩ B']])),
   complement: chart('Разность и дополнение','Разность исключает общую часть с B. Дополнение включает всё, что лежит в U вне A.',v=>setDiagram('complement',v),choice('Операция',[['difference','Разность A ∖ B'],['outside','Дополнение Aᶜ']])),
   count: chart('Таблица всех комплектов','Каждый из трёх столбцов сочетается с каждым из двух рядов.',()=>probabilityDiagram('count')),
-  combinatorics: chart('Упорядоченные и неупорядоченные пары','Сравните выбор двух разных букв с учётом порядка и без него.',v=>probabilityDiagram('combinatorics',v),choice('Как считать',[['ordered','Порядок важен'],['unordered','Порядок не важен']])),
+  combinatorics: chart('Три способа выбрать из А, Б и В','Перестановки используют все три буквы, размещения — две с учётом порядка, сочетания — две без учёта порядка.',v=>probabilityDiagram('combinatorics',v),choice('Способ выбора',[['permutations','Перестановки'],['ordered','Размещения'],['unordered','Сочетания']])),
   binomial: chart('Треугольник Паскаля','Каждое внутреннее число равно сумме двух чисел над ним. Выделенная строка даёт коэффициенты степени n.',v=>probabilityDiagram('binomial',v),range('Степень n',0,6,4)),
   outcomes: chart('Исходы броска кубика','Золотым выделены грани, на которых выпало число больше порога.',v=>probabilityDiagram('outcomes',v),range('Порог',0,6,4)),
   conditional: chart('Второй шар после известного первого','Меняйте цвет первого шара. Он уже убран из мешка, поэтому для второго остаются четыре варианта.',v=>probabilityDiagram('conditional',v),choice('Первый шар',[['red','Красный'],['blue','Синий']])),

@@ -139,3 +139,8 @@ dialog section p{line-height:1.6;color:#dedacc}
 @media(max-width:690px){
   .diagram-control select{min-height:38px}
 }
+
+.diagram-art .set-outline{stroke-width:2.2}
+.diagram-art .violet{stroke:#c4b0e9}
+.diagram-art text.violet{fill:#d3c2f3;stroke:none}
+.diagram-art .violet.solid{fill:#c4b0e9}

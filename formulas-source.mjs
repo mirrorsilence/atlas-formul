@@ -168,11 +168,13 @@ S_n=\dfrac{b_1(1-q^n)}{1-q},\qquad \lim_{n\to\infty}q^n=0
 S_\infty-S_n=\dfrac{b_1q^n}{1-q}`,
 recursion:t`
 F_1=F_2=1,\qquad F_n=F_{n-1}+F_{n-2}\quad(n\ge3)
-a_n=2n,\qquad b_n=-n^2+1`,
+a_1=2,\quad a_{n+1}=a_n+3\quad\Longleftrightarrow\quad a_n=2+3(n-1)\quad(n\ge1)`,
 interest:t`
-A_n=A_0(1+nr),\qquad B_n=B_0(1+r)^n
-r=\dfrac{p_{\%}}{100},\qquad B_n=B_0(1-r)^n\quad\text{при снижении}
-B_0=\dfrac{B_n}{(1+r)^n}\quad(r\ne-1)`,
+r=\dfrac{p}{100},\qquad p\text{ — ставка в процентах}
+A_n=A_0(1+nr)\quad\text{простое начисление}
+B_n=B_0(1+r)^n\quad\text{сложное начисление}
+X_n=X_0(1-r)^n\quad\text{снижение на одинаковый процент}
+B_0=\dfrac{B_n}{(1+r)^n},\qquad p=\left(\dfrac{X_1}{X_0}-1\right)\cdot100\quad(X_0\ne0)`,
 induction:t`
 1+2+\dots+n=\dfrac{n(n+1)}2
 \dfrac{k(k+1)}2+(k+1)=\dfrac{(k+1)(k+2)}2
@@ -194,18 +196,18 @@ N=m+n\quad\text{для непересекающихся вариантов}
 N=m\cdot n\quad\text{для последовательных шагов}`,
 combinatorics:t`
 n!=1\cdot2\cdots n,\qquad0!=1
-P_n=n!,\qquad P(n_1,\ldots,n_r)=\dfrac{n!}{n_1!\cdots n_r!},\quad\sum_i n_i=n
-A_n^k=\dfrac{n!}{(n-k)!},\qquad\overline A_n^k=n^k
-C_n^k=\binom nk=\dfrac{n!}{k!(n-k)!},\qquad\overline C_n^k=\binom{n+k-1}k
-\binom nk=\binom n{n-k},\qquad\binom n0=\binom nn=1
-\binom nk+\binom n{k+1}=\binom{n+1}{k+1}\quad(0\le k<n)`,
+P_n=n!
+A_n^k=n(n-1)\cdots(n-k+1)=\dfrac{n!}{(n-k)!}\quad(1\le k\le n)
+C_n^k=\dfrac{A_n^k}{k!}=\dfrac{n!}{k!(n-k)!}\quad(0\le k\le n)
+C_n^k=C_n^{n-k},\qquad C_n^0=C_n^n=A_n^0=1
+C_n^k+C_n^{k+1}=C_{n+1}^{k+1}\quad(0\le k<n)`,
 binomial:t`
-\begin{aligned}(a+b)^n &= a^n+\binom n1 a^{n-1}b+\cdots\\ &\quad +\binom n{n-1}ab^{n-1}+b^n\end{aligned}\quad(n\ge3)
-\begin{aligned}(a-b)^n &= a^n-\binom n1 a^{n-1}b+\cdots\\ &\quad+(-1)^{n-1}\binom n{n-1}ab^{n-1}+(-1)^n b^n\end{aligned}\quad(n\ge3)
+\begin{aligned}(a+b)^n &= a^n+C_n^1 a^{n-1}b+\cdots\\ &\quad +C_n^{n-1}ab^{n-1}+b^n\end{aligned}\quad(n\ge3)
+\begin{aligned}(a-b)^n &= a^n-C_n^1 a^{n-1}b+\cdots\\ &\quad+(-1)^{n-1}C_n^{n-1}ab^{n-1}+(-1)^n b^n\end{aligned}\quad(n\ge3)
 (a+b)^2=a^2+2ab+b^2,\qquad(a-b)^2=a^2-2ab+b^2
-\binom n0+\binom n1+\cdots+\binom nn=2^n
-\binom n0-\binom n1+\cdots+(-1)^n\binom nn=0\quad(n\ge1)
-\binom nk=\binom{n-1}{k-1}+\binom{n-1}k\quad(1\le k<n)`,
+C_n^0+C_n^1+\cdots+C_n^n=2^n
+C_n^0-C_n^1+\cdots+(-1)^nC_n^n=0\quad(n\ge1)
+C_n^k=C_{n-1}^{k-1}+C_{n-1}^k\quad(1\le k<n)`,
 outcomes:t`
 P(A)=\dfrac mn,\qquad0\le P(A)\le1
 P(A)=\dfrac{\mu(g)}{\mu(G)}\quad\text{при равномерном выборе}
@@ -253,15 +255,15 @@ arithmetic: ["Найдём сумму первых четырёх членов $
 geometric: ["Первые три члена равны 2, 6 и 18. Знаменатель прогрессии равен 3.",t`S_3=2\cdot\dfrac{1-3^3}{1-3}=26`],
 'progression-sums': ["Сравним сумму четырёх членов $2,5,8,11$ с суммой четырёх членов $2,4,8,16$.",t`\begin{aligned} S_4^{\text{арифм.}}&=\dfrac{4(2+11)}2=26\\ S_4^{\text{геом.}}&=\dfrac{2(1-2^4)}{1-2}=30\end{aligned}`],
 'infinite-geometric': ["Начнём с единицы и будем уменьшать каждый следующий член вдвое. Три члена дают 1,75, а вся бесконечная сумма равна 2.",t`1+\dfrac12+\dfrac14+\dfrac18+\cdots=\dfrac{1}{1-\frac12}=2`],
-recursion: ["Последовательно складываем два предшествующих числа.",t`(F_1,F_2,F_3,F_4,F_5,F_6)=(1,1,2,3,5,8)`],
+recursion: ["Начните с $F_1=F_2=1$. Вычислите три следующих члена по порядку, каждый раз используя два уже найденных.",t`\begin{aligned}F_3&=F_2+F_1=1+1=2\\ F_4&=F_3+F_2=2+1=3\\ F_5&=F_4+F_3=3+2=5\end{aligned}`],
 induction: ["Проверим формулу на первых четырёх натуральных числах.",t`1+2+3+4=\dfrac{4\cdot5}{2}=10`],
-interest: ["Сравним 10 % за каждый из двух периодов при начальной сумме 1000.",t`A_2=1000(1+2\cdot0{,}1)=1200,\quad B_2=1000(1+0{,}1)^2=1210`],
+interest: ["Начальная сумма 1000. При ставке 10% за период сравним два вида начисления. В третьем расчёте значение, наоборот, дважды снижается на 10% от текущего.",t`\begin{aligned} A_2&=1000(1+2\cdot0{,}1)=1200\\ B_2&=1000(1+0{,}1)^2=1210\\ X_2&=1000(1-0{,}1)^2=810\end{aligned}`],
 numbers: ["Отрицательное целое и рациональная дробь входят в действительные числа. Корень из двух иррационален.",t`-3\in\mathbb Z,\qquad\dfrac23\in\mathbb Q,\qquad\sqrt2\in\mathbb R\setminus\mathbb Q`],
 venn: ["Пусть A содержит числа 1 и 2, а B содержит 2 и 3. Число 2 встречается в обоих.",t`A\cup B=\{1,2,3\},\qquad A\cap B=\{2\}`],
 complement: ["Пусть U содержит числа от 1 до 4, а A состоит из 1 и 4.",t`A^{\mathrm c}=U\setminus A=\{2,3\}`],
 count: ["С каждой из трёх футболок можно надеть каждую из двух пар брюк.",t`N=3\cdot2=6`],
-combinatorics: ["Из пяти учеников выбирают двоих. Порядок выбора пары не имеет значения.",t`C_5^2=\dfrac{5!}{2!\,3!}=10`],
-binomial: ["В строке для степени 3 коэффициенты равны 1, 3, 3, 1.",t`(a+b)^3=a^3+3a^2b+3ab^2+b^3`],
+combinatorics: ["Из маркированных карточек А, Б, В, Г, Д нужно составить ряд из всех пяти, упорядочить пару или выбрать пару без учёта порядка.",t`\begin{aligned}P_5&=5!=120\\ A_5^2&=5\cdot4=20\\ C_5^2&=\dfrac{5\cdot4}{2!}=10\end{aligned}`],
+binomial: ["Коэффициенты при степени $n=3$ равны $C_3^0,C_3^1,C_3^2,C_3^3$. Подставим их по порядку.",t`(a+b)^3=a^3+3a^2b+3ab^2+b^3`],
 outcomes: ["На честном кубике только две грани показывают число строго больше четырёх.",t`P(A)=\dfrac26=\dfrac13`],
 conditional: ["В мешке 3 красных и 2 синих шара. После первого красного без возвращения осталось 2 красных из 4 шаров.",t`P(B\mid A)=\dfrac24=\dfrac12`],
 union: ["На кубике три чётных исхода и два исхода больше четырёх. Шестёрка входит в обе группы.",t`P(A\cup B)=\dfrac36+\dfrac26-\dfrac16=\dfrac23`],
