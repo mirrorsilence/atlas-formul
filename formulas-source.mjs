@@ -102,7 +102,7 @@ angles:t`
 \angle AOB=\overset{\frown}{AB},\qquad\angle ACB=\dfrac{\overset{\frown}{AB}}2
 \angle TCB=\dfrac{\overset{\frown}{CB}}2\quad\text{(касательная и хорда)}
 \angle APB=\dfrac{\overset{\frown}{AB}+\overset{\frown}{CD}}2\quad\text{(хорды внутри)}
-\angle APB=\dfrac{\overset{\frown}{AC}-\overset{\frown}{BD}}2\quad\text{(секущие извне)}`,
+\angle APC=\dfrac{\overset{\frown}{AC}-\overset{\frown}{BD}}2\quad\text{(секущие извне)}`,
 power:t`
 PA\cdot PB=PC\cdot PD
 PT^2=PA\cdot PB,\qquad PT_1=PT_2
@@ -124,12 +124,14 @@ operations:t`
 \vec u+\vec v=(u_x+v_x,\;u_y+v_y),\quad\vec u-\vec v=(u_x-v_x,\;u_y-v_y)
 k\vec u=(ku_x,ku_y),\qquad |k\vec u|=|k|\,|\vec u|
 \overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}
+\vec u-\vec v=\vec u+(-\vec v),\qquad k(\vec u+\vec v)=k\vec u+k\vec v
 \vec u\parallel\vec v\quad\Longleftrightarrow\quad u_xv_y-u_yv_x=0\quad(\vec u,\vec v\ne\vec0)`,
 dot:t`
 \vec u\cdot\vec v=u_xv_x+u_yv_y=|\vec u|\,|\vec v|\cos\alpha
 \cos\alpha=\dfrac{u_xv_x+u_yv_y}{\sqrt{u_x^2+u_y^2}\sqrt{v_x^2+v_y^2}}
 \vec u\cdot\vec v=0\quad\Longleftrightarrow\quad\vec u\perp\vec v\quad(\vec u,\vec v\ne\vec0)
-\vec u\cdot\vec u=|\vec u|^2`,
+\vec u\cdot\vec u=|\vec u|^2
+\vec u\cdot\vec v=\vec v\cdot\vec u,\qquad\vec u\cdot(\vec v+\vec w)=\vec u\cdot\vec v+\vec u\cdot\vec w`,
 lines:t`
 ax+by+c=0,\qquad\vec n=(a,b),\quad\vec d=(-b,a)
 y=kx+m,\qquad k=-\dfrac ab,\quad m=-\dfrac cb\quad(b\ne0)
@@ -155,6 +157,15 @@ q=\dfrac{b_{n+1}}{b_n}\quad(b_n\ne0)
 b_n^2=b_{n-1}b_{n+1}
 S_n=b_1\dfrac{1-q^n}{1-q}\;(q\ne1),\qquad S_n=nb_1\;(q=1)
 S_\infty=\dfrac{b_1}{1-q}\quad(|q|<1)`,
+'progression-sums':t`
+S_n^{\text{арифм.}}=\dfrac{n(a_1+a_n)}{2}
+S_n^{\text{арифм.}}=\dfrac{n(2a_1+(n-1)d)}{2}
+S_n^{\text{геом.}}=\dfrac{b_1(1-q^n)}{1-q}\quad(q\ne1)
+S_n^{\text{геом.}}=nb_1\quad(q=1)`,
+'infinite-geometric':t`
+S_\infty=b_1+b_1q+b_1q^2+\cdots=\dfrac{b_1}{1-q}\quad(|q|<1)
+S_n=\dfrac{b_1(1-q^n)}{1-q},\qquad \lim_{n\to\infty}q^n=0
+S_\infty-S_n=\dfrac{b_1q^n}{1-q}`,
 recursion:t`
 F_1=F_2=1,\qquad F_n=F_{n-1}+F_{n-2}\quad(n\ge3)
 a_n=2n,\qquad b_n=-n^2+1`,
@@ -189,9 +200,11 @@ C_n^k=\binom nk=\dfrac{n!}{k!(n-k)!},\qquad\overline C_n^k=\binom{n+k-1}k
 \binom nk=\binom n{n-k},\qquad\binom n0=\binom nn=1
 \binom nk+\binom n{k+1}=\binom{n+1}{k+1}\quad(0\le k<n)`,
 binomial:t`
-(a+b)^n=\sum_{k=0}^n\binom nk a^{n-k}b^k
-(a-b)^n=\sum_{k=0}^n(-1)^k\binom nk a^{n-k}b^k
-\sum_{k=0}^n\binom nk=2^n,\qquad\sum_{k=0}^n(-1)^k\binom nk=0\quad(n\ge1)
+\begin{aligned}(a+b)^n &= a^n+\binom n1 a^{n-1}b+\cdots\\ &\quad +\binom n{n-1}ab^{n-1}+b^n\end{aligned}\quad(n\ge3)
+\begin{aligned}(a-b)^n &= a^n-\binom n1 a^{n-1}b+\cdots\\ &\quad+(-1)^{n-1}\binom n{n-1}ab^{n-1}+(-1)^n b^n\end{aligned}\quad(n\ge3)
+(a+b)^2=a^2+2ab+b^2,\qquad(a-b)^2=a^2-2ab+b^2
+\binom n0+\binom n1+\cdots+\binom nn=2^n
+\binom n0-\binom n1+\cdots+(-1)^n\binom nn=0\quad(n\ge1)
 \binom nk=\binom{n-1}{k-1}+\binom{n-1}k\quad(1\le k<n)`,
 outcomes:t`
 P(A)=\dfrac mn,\qquad0\le P(A)\le1
@@ -225,19 +238,21 @@ similar: ["Если длины первого треугольника в три
 cosines: ["Возьмём стороны 4 и 3 и угол между ними 60°. Подставим в формулу для противоположной стороны.",t`c=\sqrt{4^2+3^2-2\cdot4\cdot3\cdot\cos60^\circ}=\sqrt{13}`],
 sines: ["Если сторона равна 6, а угол напротив неё — 30°, найдём радиус описанной окружности.",t`R=\dfrac{6}{2\sin30^\circ}=6`],
 area: ["Для сторон 3, 4 и 5 полупериметр равен 6. Применим формулу Герона.",t`S=\sqrt{6(6-3)(6-4)(6-5)}=6`],
-segments: ["Пусть AB = 6, AC = 9, BC = 10. Биссектриса делит основание на части в отношении 2 к 3.",t`BD=\dfrac{6}{6+9}\cdot 10=4,\qquad DC=10-4=6`],
+segments: ["Пусть $AB=6$, $AC=9$, $BC=10$. Биссектриса делит основание на части в отношении 2 к 3.",t`BD=\dfrac{6}{6+9}\cdot 10=4,\qquad DC=10-4=6`],
 arcs: ["Радиус 6 и центральный угол 60° дают одну шестую окружности и круга.",t`L=\dfrac{2\pi\cdot6}{6}=2\pi,\qquad S=\dfrac{\pi\cdot6^2}{6}=6\pi`],
 angles: ["Вписанный угол, опирающийся на диаметр, видит полуокружность.",t`\angle ACB=\dfrac{180^\circ}{2}=90^\circ`],
 power: ["Отрезки секущей от точки P имеют длины 4 и 9. Найдём длину касательной.",t`PT=\sqrt{PA\cdot PB}=\sqrt{4\cdot9}=6`],
 polygon: ["Сторона правильного шестиугольника равна радиусу описанной окружности.",t`a=2R\sin\dfrac{180^\circ}{6}=2R\sin30^\circ=R`],
 quadrilaterals: ["Если один угол вписанного четырёхугольника равен 72°, найдём противоположный.",t`\angle C=180^\circ-\angle A=180^\circ-72^\circ=108^\circ`],
-coords: ["Вычтем координаты точки A из координат точки B, затем вычислим длину.",t`\overrightarrow{AB}=(4-1,6-2)=(3,4),\qquad |\overrightarrow{AB}|=\sqrt{3^2+4^2}=5`],
+coords: ["Вычтем координаты точки $A$ из координат точки $B$, затем вычислим длину.",t`\overrightarrow{AB}=(4-1,6-2)=(3,4),\qquad |\overrightarrow{AB}|=\sqrt{3^2+4^2}=5`],
 operations: ["Сложим отдельно горизонтальные и вертикальные составляющие.",t`(2,-1)+(3,4)=(2+3,-1+4)=(5,3)`],
 dot: ["Произведение двух ненулевых векторов равно нулю, значит, угол прямой.",t`(2,1)\cdot(1,-2)=2\cdot1+1\cdot(-2)=0`],
 lines: ["Выразим y из общего уравнения. Коэффициент при x даёт наклон.",t`2x-y+3=0\quad\Longleftrightarrow\quad y=2x+3`],
 midpoint: ["Для отрезка между точками (0, 2) и (6, 8) точка деления в отношении 1 к 2 проходит треть пути.",t`P=\left(\dfrac{2\cdot0+1\cdot6}{3},\dfrac{2\cdot2+1\cdot8}{3}\right)=(2,4)`],
-arithmetic: ["Найдём сумму первых четырёх членов 2, 5, 8, 11 по первому и последнему.",t`S_4=4\cdot\dfrac{2+11}{2}=26`],
+arithmetic: ["Найдём сумму первых четырёх членов $2,5,8,11$ по первому и последнему.",t`S_4=4\cdot\dfrac{2+11}{2}=26`],
 geometric: ["Первые три члена равны 2, 6 и 18. Знаменатель прогрессии равен 3.",t`S_3=2\cdot\dfrac{1-3^3}{1-3}=26`],
+'progression-sums': ["Сравним сумму четырёх членов $2,5,8,11$ с суммой четырёх членов $2,4,8,16$.",t`\begin{aligned} S_4^{\text{арифм.}}&=\dfrac{4(2+11)}2=26\\ S_4^{\text{геом.}}&=\dfrac{2(1-2^4)}{1-2}=30\end{aligned}`],
+'infinite-geometric': ["Начнём с единицы и будем уменьшать каждый следующий член вдвое. Три члена дают 1,75, а вся бесконечная сумма равна 2.",t`1+\dfrac12+\dfrac14+\dfrac18+\cdots=\dfrac{1}{1-\frac12}=2`],
 recursion: ["Последовательно складываем два предшествующих числа.",t`(F_1,F_2,F_3,F_4,F_5,F_6)=(1,1,2,3,5,8)`],
 induction: ["Проверим формулу на первых четырёх натуральных числах.",t`1+2+3+4=\dfrac{4\cdot5}{2}=10`],
 interest: ["Сравним 10 % за каждый из двух периодов при начальной сумме 1000.",t`A_2=1000(1+2\cdot0{,}1)=1200,\quad B_2=1000(1+0{,}1)^2=1210`],

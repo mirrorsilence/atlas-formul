@@ -128,3 +128,14 @@ dialog section p{line-height:1.6;color:#dedacc}
   #lesson{padding:15px}
   .lesson-visual{padding:10px}
 }
+
+#lesson section p + p{margin-top:.8rem}
+#lesson section p math{font-size:1.06em;color:#f1d4a1}
+.diagram-art .circle-outline{stroke:#b7dce3;stroke-width:2.7;fill:none}
+.diagram-art .vector-grid{stroke:#a6b5af31;stroke-width:1}
+.diagram-art .vector-result{stroke:#f1cd89;stroke-width:2.4}
+.diagram-art .blue-projection{stroke:#a6d4d7;stroke-width:2;stroke-dasharray:5 4}
+.lesson-body .lesson-theory{min-width:0}
+@media(max-width:690px){
+  .diagram-control select{min-height:38px}
+}

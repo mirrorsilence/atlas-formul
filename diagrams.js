@@ -37,7 +37,7 @@ function unitCircle(degrees, variant) {
   const X = [P[0],O[1]];
   const Y = [O[0],P[1]];
   const reference = variant === 'shift' ? 180-degrees : variant === 'twice' ? 2*degrees : variant === 'addition' ? degrees+30 : null;
-  let shapes = axes(O) + circle(O,r,'outline') + label([326,139],'1') + label([158,139],'−1');
+  let shapes = axes(O) + circle(O,r,'circle-outline') + label([326,139],'1') + label([158,139],'−1');
   if (variant === 'special-angles') {
     for (const a of [0,30,45,60,90,120,150,180,270]) {
       shapes += dot(pos(O,r,a),'blue',2.5);
@@ -98,12 +98,12 @@ function drawGraph(mode) {
 function triangles(variant, value) {
   if (variant==='similar') {
     const a=[[54,180],[192,180],[103,62]];
-    const scale=value/10;
+    const scale=value/100;
     const b=a.map(([x,y])=>[252+(x-54)*scale,180+(y-180)*scale]);
     return poly(a,'gold tint')+poly(b,'blue tint')
       + a.map((p,i)=>point(p,'ABC'[i],i===0?-13:i===1?14:0,i===2?-10:21)).join('')
       + b.map((p,i)=>point(p,['A₁','B₁','C₁'][i],i===0?-12:i===1?14:0,i===2?-10:21,'blue')).join('')
-      + label([240,223],'Отношение соответствующих длин: '+fmt(scale));
+      + label([240,223],'A₁B₁ / AB = '+fmt(scale));
   }
   if (variant==='right-triangle') {
     const A=[115,180], B=[355,180], C=[201.4,64.8], D=[201.4,180];
@@ -123,7 +123,7 @@ function triangles(variant, value) {
   }
   if (variant==='sines') {
     const O=[240,123], r=82, [A,B,C]=[111,217,336].map(a=>pos(O,r,a));
-    return circle(O,r,'blue')+poly([A,B,C],'gold tint')+line(O,A,'blue dashed')+
+    return circle(O,r,'circle-outline')+poly([A,B,C],'gold tint')+line(O,A,'blue dashed')+
       point(O,'O',13,-8,'blue')+point(A,'A',-7,-9)+point(B,'B',-14,10)+point(C,'C',13,12)
       + label([224,89],'R','blue')+label([230,182],'a','gold');
   }
@@ -142,23 +142,29 @@ function triangles(variant, value) {
 
 function circleDiagram(id,value) {
   const O=[226,121], r=80;
-  let shapes=circle(O,r,'outline');
+  const shapes=circle(O,r,'circle-outline');
+  const angleAt = ([x,y])=>Math.atan2(O[1]-y,x-O[0])*180/Math.PI;
+  const between = (a,b,color='gold')=>{
+    const start=angleAt(a), end=angleAt(b);
+    const delta=((end-start+540)%360)-180;
+    return arc(O,r,start,start+delta,color);
+  };
   if(id==='arcs') {
     const P=pos(O,r,value), Q=pos(O,r,0);
-    return shapes+arc(O,r,0,value,'gold tint',true)+arc(O,24,0,value,'blue')
+    return arc(O,r,0,value,'gold tint',true)+shapes+arc(O,r,0,value,'gold vector-result')+arc(O,24,0,value,'blue')
       +point(O,'O',-12,16)+point(Q,'A',14,14)+point(P,'B',0,-10)+label([342,83],'α = '+value+'°','blue');
   }
   if(id==='polygon') {
     const pts=Array.from({length:value},(_,i)=>pos(O,r,90-i*360/value));
     const M=pts[0].map((x,i)=>(x+pts[1][i])/2);
-    return shapes+poly(pts,'gold tint')+line(O,pts[0],'blue')+line(O,M,'blue dashed')
+    return poly(pts,'gold tint')+shapes+line(O,pts[0],'blue')+line(O,M,'blue dashed')
       +point(O,'O',-9,14,'blue')+label([O[0]-12,79],'R','blue')+label([M[0]+16,M[1]+20],'r','blue')
       +label([363,102],'Сторон: '+value,'gold');
   }
   if(id==='quadrilaterals') {
     const pts = value==='inscribed' ? [132,223,317,32].map(a=>pos(O,r,a)) :
       [[O[0]-r,O[1]-r],[O[0]-r,O[1]+r],[O[0]+r,O[1]+r],[O[0]+r,O[1]-r]];
-    return shapes+poly(pts,'gold tint')+pts.map((p,i)=>point(p,'ABCD'[i],i<2?-15:15,i%3?16:-11)).join('')
+    return poly(pts,'gold tint')+shapes+pts.map((p,i)=>point(p,'ABCD'[i],i<2?-15:15,i%3?16:-11)).join('')
       + (value==='inscribed' ? label([374,112],'∠A + ∠C = 180°','blue') : label([394,114],'AB + CD','blue')+label([394,138],'= BC + DA','blue'));
   }
   if(id==='angles') {
@@ -175,12 +181,12 @@ function circleDiagram(id,value) {
           .map(x=>[P[0]+x,P[1]+k*x]);
       };
       const [A,B]=intersection(.30*164),[C,D]=intersection(-.30*164);
-      return shapes+line(A,P,'gold')+line(C,P,'blue')+point(A,'A',-10,-7)+point(B,'B',-2,-10)
+      return shapes+between(A,C)+between(B,D,'blue')+line(A,P,'gold')+line(C,P,'blue')+point(A,'A',-10,-7)+point(B,'B',-2,-10)
         +point(C,'C',-11,15,'blue')+point(D,'D',0,18,'blue')+point(P,'P',12,13);
     }
     if(value==='chords') {
       const A=pos(O,r,148), B=pos(O,r,43), C=pos(O,r,328), D=pos(O,r,223);
-      return shapes+line(A,C,'gold')+line(B,D,'blue')+point(O,'P',12,-7)
+      return shapes+between(A,B)+between(C,D,'blue')+line(A,C,'gold')+line(B,D,'blue')+point(O,'P',12,-7)
         +point(A,'A',-10,-6)+point(B,'B',10,-7,'blue')+point(C,'C',12,12)+point(D,'D',-11,12,'blue');
     }
     const A=pos(O,r,141), B=pos(O,r,40), C=pos(O,r,value);
@@ -199,39 +205,70 @@ function circleDiagram(id,value) {
 }
 
 function vectorDiagram(id,value) {
-  const O=[124,175], A=[193,139], B=[345,64];
-  let shapes=axes(O);
+  const O=[155,134], size=24;
+  const at=(x,y)=>[O[0]+x*size,O[1]-y*size];
+  let shapes='';
+  for(let x=-5;x<=12;x++) shapes+=line(at(x,-3),at(x,4),'vector-grid');
+  for(let y=-3;y<=4;y++) shapes+=line(at(-5,y),at(12,y),'vector-grid');
+  shapes+=line(at(-5,0),at(12,0),'guide')+line(at(0,-3),at(0,4),'guide')
+    +label([448,127],'x')+label([169,36],'y')+label([141,154],'0');
+
   if(id==='coords') {
-    const P=[B[0],A[1]];
-    return shapes+line(A,B,'gold arrow-gold')+line(A,P,'blue dashed')+line(P,B,'blue dashed')
-      +point(A,'A',-12,-7)+point(B,'B',14,2)+label([270,156],'Δx','blue')+label([364,111],'Δy','blue');
+    const A=at(1,0), B=at(4,value), projection=at(4,0);
+    return shapes+line(A,projection,'blue-projection')+line(projection,B,'blue-projection')
+      +line(A,B,'gold arrow-gold vector-result')+point(A,'A (1; 0)',0,-10)
+      +point(B,'B (4; '+value+')',55,4,'blue')
+      +label([30,228],'Δx = 3, Δy = '+value,'blue','start')
+      +label([450,228],'Длина ≈ '+fmt(Math.hypot(3,value)),'gold','end');
   }
+
   if(id==='lines') {
     const slope=value;
-    const y=x=>122-slope*(x-240);
-    const paths=[];
-    for(const offset of [-34,0]) {
+    const paths=[1,-1].map((intercept,i)=>{
       const points=[];
-      for(let x=38;x<=443;x++) if(y(x)+offset>=23&&y(x)+offset<=211) points.push([x,y(x)+offset]);
-      paths.push(poly(points,offset ? 'blue dashed' : 'gold',false));
-    }
-    return shapes+paths.join('')+point([240,122],'P',13,17)+label([400,217],'k = '+fmt(slope),'gold');
+      for(let x=-5;x<=12;x+=.05) {
+        const y=slope*x+intercept;
+        if(y>=-3&&y<=4) points.push(at(x,y));
+      }
+      return poly(points,i?'blue dashed':'gold vector-result',false);
+    });
+    return shapes+paths.join('')+point(at(0,1),'1',-10,-6)
+      +point(at(0,-1),'−1',-13,14,'blue')
+      +label([450,228],'Общий наклон: k = '+fmt(slope),'gold','end');
   }
+
   if(id==='midpoint') {
-    const p=A.map((x,i)=>x+(B[i]-x)*value/100);
-    return shapes+line(A,B,'blue')+point(A,'A',-12,-7)+point(B,'B',14,2)+point(p,'P',0,20)
-      +label([354,186],'t = '+fmt(value/100),'gold');
+    const t=value/100, A=at(1,-1), B=at(7,3), P=at(1+6*t,-1+4*t);
+    return shapes+line(A,P,'gold vector-result')+line(P,B,'blue')
+      +point(A,'A (1; −1)',0,21)+point(B,'B (7; 3)',0,-10,'blue')+point(P,'P',-8,-12)
+      +label([30,229],'t = '+fmt(t),'gold','start')
+      +label([450,229],'P = ('+fmt(1+6*t)+'; '+fmt(-1+4*t)+')','gold','end');
   }
+
   if(id==='dot') {
-    const Q=pos(O,92,value);
-    return shapes+line(O,[324,175],'gold arrow-gold')+line(O,Q,'blue arrow-blue')
-      +arc(O,26,0,value,'gold')+label([315,163],'u','gold')+label([Q[0]+14,Q[1]-8],'v','blue')
-      +label([350,91],'α = '+value+'°','blue')+label([350,118],'cos α = '+fmt(Math.cos(rad(value))),'gold');
+    const Q=pos(O,2*size,value), projection=[Q[0],O[1]];
+    const product=6*Math.cos(rad(value));
+    return shapes+line(Q,projection,'blue-projection')+dot(projection,'blue',3)
+      +line(O,at(3,0),'gold arrow-gold')+line(O,Q,'blue arrow-blue')
+      +arc(O,22,0,value,'gold')+label([232,122],'u','gold')+label([Q[0],Q[1]-9],'v','blue')
+      +label([30,228],'Длины u и v: 3 и 2','blue','start')
+      +label([450,228],'u · v ≈ '+fmt(product),'gold','end');
   }
-  const U=[252,151], V=[218,90], UV=[346,66];
-  return shapes+line(O,U,'gold arrow-gold')+line(O,V,'blue arrow-blue')
-    +line(U,UV,'blue dashed')+line(V,UV,'guide dashed')+line(O,UV,'gold arrow-gold')
-    +label([195,153],'u','gold')+label([163,130],'v','blue')+label([342,53],'u + v','gold');
+
+  const U=at(4,1), V=at(2,2);
+  if(value==='scale') {
+    const opposite=at(-4,-1);
+    return shapes+line(O,U,'gold arrow-gold')+line(O,opposite,'blue arrow-blue')
+      +label([262,105],'u','gold')+label([50,177],'−u','blue')
+      +label([240,228],'Множитель −1 меняет направление','gold');
+  }
+  const sign=value==='subtract'?-1:1;
+  const step=at(sign*2,sign*2), result=at(4+sign*2,1+sign*2);
+  return shapes+line(O,U,'gold arrow-gold')+line(O,step,'blue arrow-blue')
+    +line(U,result,'blue-projection')+line(step,result,'guide dashed')
+    +line(O,result,'gold arrow-gold vector-result')
+    +label([254,122],'u','gold')+label([step[0],step[1]+(sign===1?-10:18)],sign===1?'v':'−v','blue')
+    +label([450,228],sign===1?'u + v = (6; 3)':'u − v = (2; −1)','gold','end');
 }
 
 function setDiagram(id, mode) {
@@ -250,6 +287,35 @@ function setDiagram(id, mode) {
   if(mode==='outside') shapes+='<defs><mask id="outsideA"><rect width="480" height="240" style="fill:white;stroke:none"/><circle cx="194" cy="119" r="71" style="fill:black;stroke:none"/></mask></defs><g mask="url(#outsideA)">'+rect(90,24,300,192,'gold wash')+'</g>';
   return shapes+rect(90,24,300,192,'guide')+circle(A,r,'gold')+circle(B,r,'blue')
     +label([154,123],'A','gold')+label([325,123],'B','blue')+label([374,43],'U');
+}
+
+function progressionSumsDiagram(n) {
+  return [
+    {name:'Арифметическая, d = 3', y:32, values:index=>2+3*index, color:'gold'},
+    {name:'Геометрическая, q = 2', y:143, values:index=>2**(index+1), color:'blue'},
+  ].map(({name,y,values,color})=>{
+    const terms=Array.from({length:n},(_,i)=>values(i));
+    const sum=terms.reduce((total,term)=>total+term,0);
+    return label([30,y],name,color,'start')+label([450,y],'Сумма: '+sum,color,'end')
+      +terms.map((term,i)=>rect(30+i*71,y+16,58,37,color+' tint')+label([59+i*71,y+41],term)).join('');
+  }).join('');
+}
+
+function convergingSumDiagram(n) {
+  const start=32,end=448;
+  let remaining=end-start;
+  let shapes=label([32,53],'Сумма первых '+n+' членов','gold','start')
+    +rect(start,77,remaining,56,'outline');
+  for(let i=0;i<n;i++) {
+    remaining/=2;
+    const x=end-2*remaining;
+    shapes+=rect(x,77,remaining,56,i%2?'blue tint':'gold tint');
+    if(remaining>=46) shapes+=label([x+remaining/2,111],i===0?'1':'1/'+2**i);
+  }
+  const partial=2*(1-2**(-n));
+  return shapes+line([end-remaining,72],[end-remaining,140],'gold')
+    +label([start,155],'0')+label([end,155],'2')
+    +label([240,210],'Sₙ ≈ '+fmt(partial)+'     →     S∞ = 2','gold');
 }
 
 function sequenceDiagram(id, n) {
@@ -336,7 +402,7 @@ const visuals = {
   graphs: chart('Графики тригонометрических функций','У тангенса и котангенса синий пунктир отмечает вертикальные асимптоты.',drawGraph,choice('Функция',[['sin','sin x'],['cos','cos x'],['tg','tg x'],['ctg','ctg x']])),
   transforms: chart('Преобразования синусоиды','Пунктиром показан sin x, золотым — результат преобразования.',drawGraph,choice('Преобразование',[['shift','Сдвиг и растяжение'],['max','Максимум с ½'],['min','Минимум с ½']])),
   products: chart('Сложение двух синусоид','Два пунктирных графика — слагаемые. Золотой график показывает их сумму.',()=>drawGraph('sum')),
-  similar: chart('Подобные треугольники','Изменяйте размер правого треугольника. Углы и отношение соответствующих сторон сохраняют подобие.',v=>triangles('similar',v),range('Масштаб правой фигуры, %',40,125,75,5)),
+  similar: chart('Подобные треугольники','Ползунок задаёт длину стороны правого треугольника в процентах от соответствующей стороны левого. Все три стороны меняются в одном отношении, углы сохраняются.',v=>triangles('similar',v),range('Масштаб правой фигуры, %',40,125,75,5)),
   'right-triangle': chart('Высота и проекции катетов','Высота CD делит гипотенузу AB на проекции AD и DB.',()=>triangles('right-triangle')),
   cosines: chart('Сторона напротив угла γ','Стороны a и b фиксированы. Меняйте угол γ и следите, как изменяется сторона c.',v=>triangles('cosines',v),range('Угол γ, °',20,150,60)),
   sines: chart('Треугольник и описанная окружность','Сторона a лежит напротив угла A. Радиус окружности определяет общее отношение в теореме синусов.',()=>triangles('sines')),
@@ -347,13 +413,15 @@ const visuals = {
   power: chart('Степень точки относительно окружности','Из внешней точки все касательные и секущие дают одну степень точки. Для двух пересекающихся хорд сравните произведения частей.',v=>circleDiagram('power',v),choice('Схема',[['tangent','Касательная и секущая'],['chords','Две хорды']])),
   polygon: chart('Вписанный правильный многоугольник','Синий пунктир показывает апофему r — расстояние от центра до середины стороны.',v=>circleDiagram('polygon',v),range('Количество сторон',3,12,6)),
   quadrilaterals: chart('Четырёхугольники и окружности','Переключитесь между вершинами на окружности и сторонами, касающимися окружности.',v=>circleDiagram('quadrilaterals',v),choice('Схема',[['inscribed','Вписанный'],['circumscribed','Описанный']])),
-  coords: chart('Координаты вектора','Перемещение от A до B разбивается на горизонтальную и вертикальную составляющие.',()=>vectorDiagram('coords')),
-  operations: chart('Сложение по правилу параллелограмма','Диагональ из общего начала равна сумме двух векторов.',()=>vectorDiagram('operations')),
+  coords: chart('Компоненты и длина вектора','Переместите B по вертикали. Золотая стрелка показывает всё перемещение, пунктир — его компоненты.',v=>vectorDiagram('coords',v),range('Координата y точки B',-2,4,3)),
+  operations: chart('Операции с векторами на сетке','Выберите операцию и проследите за золотой результирующей стрелкой. Пунктир показывает перенос вектора без поворота.',v=>vectorDiagram('operations',v),choice('Операция',[['add','Сложение'],['subtract','Вычитание'],['scale','Умножение на −1']])),
   lines: chart('Наклон прямой','Меняйте k. У двух прямых одинаковый наклон и разные точки пересечения с вертикальной осью.',v=>vectorDiagram('lines',v),range('Наклон k',-1.4,1.4,.5,.1)),
   midpoint: chart('Деление отрезка','Передвиньте P по AB. При 50 % точка совпадает с серединой отрезка.',v=>vectorDiagram('midpoint',v),range('Положение P, %',0,100,50)),
   dot: chart('Угол между векторами','Косинус положителен при остром угле, равен нулю при 90° и отрицателен при тупом.',v=>vectorDiagram('dot',v),range('Угол между векторами, °',0,180,60)),
   arithmetic: chart('Постоянная разность','Каждый следующий столбец выше предыдущего на одну и ту же величину, здесь на 3.',v=>sequenceDiagram('arithmetic',v),range('Число членов',2,8,6)),
   geometric: chart('Постоянный множитель','Высота каждого следующего столбца в два раза больше предыдущей.',v=>sequenceDiagram('geometric',v),range('Число членов',2,8,6)),
+  'progression-sums': chart('Суммы первых членов двух прогрессий','Обе начинаются с числа 2. Меняйте количество членов и сравнивайте их суммы.',progressionSumsDiagram,range('Число членов',1,6,4)),
+  'infinite-geometric': chart('Как частичная сумма приближается к двум','Каждый новый отрезок занимает половину оставшегося места. Правая граница всё ближе к двум.',convergingSumDiagram,range('Число членов',1,7,3)),
   recursion: chart('Числа Фибоначчи','Начиная с третьего столбца, его число равно сумме чисел двух предыдущих.',v=>sequenceDiagram('recursion',v),range('Число членов',2,8,7)),
   interest: chart('Рост с капитализацией','Начальное значение — 1000. На каждом шаге к текущей сумме прибавляется 10 %.',v=>sequenceDiagram('interest',v),range('Число значений, включая начальное',2,8,6)),
   induction: chart('Лестница суммы','При переходе к следующему n дорисовывается новый столбец. Он содержит ровно n клеток.',v=>sequenceDiagram('induction',v),range('Число столбцов',1,6,4)),

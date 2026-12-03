@@ -504,20 +504,24 @@ function renderFormula(item, previewOnly = false) {
   return list;
 }
 
-function lessonSection(label, text, className = '') {
+function lessonSection(label, paragraphs, className = '') {
   const section = document.createElement('section');
   if (className) section.className = className;
   const h3 = document.createElement('h3');
   h3.textContent = label;
-  const p = document.createElement('p');
-  p.textContent = text;
-  section.append(h3,p);
+  section.append(h3);
+  for (const fragment of paragraphs) {
+    const p = document.createElement('p');
+    p.innerHTML = fragment;
+    section.append(p);
+  }
   return section;
 }
 
 function openLesson() {
   if (!topic) return;
-  const [id,title,,,theory,notation] = topic;
+  const [id,title] = topic;
+  const [theory,notation] = topicTheory[id];
   const content = $('#lesson-content');
   content.replaceChildren();
   const subtitle = document.createElement('p');
@@ -535,7 +539,7 @@ function openLesson() {
 
   const body = document.createElement('div');
   body.className = 'lesson-body';
-  const explanation = lessonSection('Теория',theory,'lesson-theory');
+  const explanation = lessonSection('Как это работает',theory,'lesson-theory');
   explanation.append(lessonSection('Обозначения и условия',notation,'lesson-notation'));
   body.append(explanation,createDiagram(id));
 
