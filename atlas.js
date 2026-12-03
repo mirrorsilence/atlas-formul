@@ -465,7 +465,7 @@ function showPanel() {
   const motif = {unit:'orbit', radians:'orbit', lines:'vectors', segments:'triangle', polygon:'triangle', count:'steps', binomial:'steps', conditional:'sets', union:'sets'};
   drawEmblem(panel.querySelector('canvas'),motif[selected?.[0]] ?? selectedRegion?.icon,selectedRegion?.color ?? '#d9ba83');
   if (selected) {
-    panel.querySelector('.formula').textContent = selected[3];
+    panel.querySelector('.formula').append(renderFormula(selected, true));
     $('#read-topic').onclick = () => {
       lessonTrigger = [...markers.children].find(marker => marker.dataset.key === selected[0]);
       navigate(region,selected);
@@ -492,9 +492,32 @@ function showPanel() {
   markSelection();
 }
 
+function renderFormula(item, previewOnly = false) {
+  const entries = topicMath[item[0]];
+  const list = document.createDocumentFragment();
+  for (const math of previewOnly ? entries.slice(0,1) : entries) {
+    const line = document.createElement('div');
+    line.className = 'formula-line';
+    line.innerHTML = math;
+    list.append(line);
+  }
+  return list;
+}
+
+function lessonSection(label, text, className = '') {
+  const section = document.createElement('section');
+  if (className) section.className = className;
+  const h3 = document.createElement('h3');
+  h3.textContent = label;
+  const p = document.createElement('p');
+  p.textContent = text;
+  section.append(h3,p);
+  return section;
+}
+
 function openLesson() {
   if (!topic) return;
-  const [id,title,summary,formula,theory,notation,example] = topic;
+  const [id,title,,,theory,notation] = topic;
   const content = $('#lesson-content');
   content.replaceChildren();
   const subtitle = document.createElement('p');
@@ -509,20 +532,31 @@ function openLesson() {
   closeForm.method = 'dialog';
   closeForm.innerHTML = '<button aria-label="Закрыть" autofocus>×</button>';
   heading.append(h2,closeForm);
+
+  const body = document.createElement('div');
+  body.className = 'lesson-body';
+  const explanation = lessonSection('Теория',theory,'lesson-theory');
+  explanation.append(lessonSection('Обозначения и условия',notation,'lesson-notation'));
+  body.append(explanation,createDiagram(id));
+
+  const formulas = document.createElement('section');
+  const formulaTitle = document.createElement('h3');
+  formulaTitle.textContent = 'Формулы';
   const formulaBox = document.createElement('div');
-  formulaBox.className = 'formula';
-  formulaBox.textContent = formula;
-  content.append(subtitle,heading,formulaBox);
-  for (const [label,copy] of [['Теория',theory],['Обозначения и условия',notation],['Пример',example]]) {
-    const section = document.createElement('section');
-    const h3 = document.createElement('h3');
-    const p = document.createElement('p');
-    h3.textContent = label;
-    p.textContent = copy;
-    section.append(h3,p);
-    content.append(section);
-  }
+  formulaBox.className = 'formula formula-group';
+  formulaBox.append(renderFormula(topic));
+  formulas.append(formulaTitle,formulaBox);
+
+  const [exampleText, exampleMath] = topicExamples[id];
+  const example = lessonSection('Пример',exampleText);
+  const calculation = document.createElement('div');
+  calculation.className = 'formula formula-line';
+  calculation.innerHTML = exampleMath;
+  example.append(calculation);
+
+  content.append(subtitle,heading,body,formulas,example);
   lesson.style.setProperty('--accent',region.color);
+  lesson.scrollTop = 0;
   if (!lesson.open) lesson.showModal();
 }
 
